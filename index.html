@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UMEF-Connect — FSTA Dakar</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="phone-container">
+    <!-- ÉCRAN 1 : CONNEXION OTP -->
+    <section id="screen-login" class="screen active">
+      <div class="logo-box">
+        <h1>UMEF</h1>
+        <p class="subtitle">SWISS UMEF DAKAR · FSTA</p>
+        <div class="gold-bar"></div>
+      </div>
+      <h2>Bienvenue sur UMEF-Connect</h2>
+      <p class="desc">Postulez à la FSTA, sans vous déplacer.</p>
+
+      <label>E-mail</label>
+      <input type="email" id="input-email" placeholder="aminata.diop@exemple.sn">
+      <button class="btn-primary" onclick="envoyerOtp()">Recevoir mon code</button>
+
+      <div id="otp-box" style="display:none; margin-top: 20px;">
+        <label>Code à 6 chiffres reçu par mail</label>
+        <input type="text" id="input-otp" placeholder="123456" maxlength="6">
+        <button class="btn-primary" onclick="verifierOtp()">Valider et entrer</button>
+      </div>
+      <p id="login-msg" class="info-msg"></p>
+    </section>
+
+    <!-- ÉCRAN 2 : ACCUEIL & PROGRAMMES -->
+    <section id="screen-home" class="screen">
+      <div class="header-top">
+        <span class="badge-umef">UMEF-CONNECT</span>
+        <a href="admin.html" class="link-staff">Espace Scolarité →</a>
+      </div>
+      <h2>Bonjour !</h2>
+      <p class="desc">Trouvez la formation qui vous ressemble.</p>
+
+      <div class="card-test">
+        <span class="gold-tag">TROUVEZ VOTRE VOIE</span>
+        <h3>Test d'orientation</h3>
+        <p>5 questions rapides pour vous guider</p>
+        <button class="btn-primary" onclick="allerEcran('screen-test')">Commencer le test</button>
+      </div>
+
+      <h3>Nos 6 programmes</h3>
+      <div class="filters">
+        <button class="chip active" onclick="filtrerProgrammes('Tous', this)">Tous</button>
+        <button class="chip" onclick="filtrerProgrammes('Licence', this)">Licence</button>
+        <button class="chip" onclick="filtrerProgrammes('Master', this)">Master</button>
+      </div>
+      <div id="liste-programmes" class="grid-programmes">
+        <!-- Rempli automatiquement par app.js -->
+      </div>
+    </section>
+
+    <!-- ÉCRAN 3 : TEST D'ORIENTATION -->
+    <section id="screen-test" class="screen">
+      <button class="btn-back" onclick="allerEcran('screen-home')">← Retour</button>
+      <h2>Test d'orientation</h2>
+      <div id="quiz-container">
+        <p><strong>1. Votre diplôme actuel ?</strong></p>
+        <select id="q1">
+          <option value="Licence">Baccalauréat (viser une Licence)</option>
+          <option value="Master">Licence / Bac+3 (viser un Master)</option>
+        </select>
+
+        <p><strong>2. Ce que vous préférez ?</strong></p>
+        <select id="q2">
+          <option value="IA">Créer des applications intelligentes & données</option>
+          <option value="CYBER">Protéger les réseaux et systèmes informatiques</option>
+          <option value="BIZ">Gérer des projets technologiques et innover</option>
+          <option value="ROBOT">Construire des robots et systèmes connectés</option>
+        </select>
+
+        <button class="btn-primary" style="margin-top:20px;" onclick="calculerOrientation()">Voir ma filière conseillée</button>
+      </div>
+      <div id="quiz-result" class="card-result" style="display:none;"></div>
+    </section>
+
+    <!-- ÉCRAN 4 : FICHE PROGRAMME & CANDIDATURE -->
+    <section id="screen-apply" class="screen">
+      <button class="btn-back" onclick="allerEcran('screen-home')">← Programmes</button>
+      <span id="prog-level" class="tag-level">LICENCE · 3 ANS</span>
+      <h2 id="prog-title">Titre du programme</h2>
+      <p id="prog-desc" class="desc">Formation d'excellence de la FSTA Swiss UMEF Dakar.</p>
+
+      <hr>
+      <h3>Votre candidature</h3>
+      <label>Nom complet</label>
+      <input type="text" id="cand-nom" placeholder="Ex: Aminata Diop">
+
+      <label>Pièces à joindre (PDF, JPG, PNG — Max 5 Mo)</label>
+      <div class="upload-box">
+        <p>1. CV : <input type="file" id="file-cv" accept=".pdf,.jpg,.jpeg,.png"></p>
+        <p>2. Diplôme : <input type="file" id="file-diplome" accept=".pdf,.jpg,.jpeg,.png"></p>
+        <p>3. CNI / Passeport : <input type="file" id="file-cni" accept=".pdf,.jpg,.jpeg,.png"></p>
+      </div>
+
+      <button class="btn-primary" onclick="soumettreDossier()">Postuler en 1 clic</button>
+      <p id="apply-msg" class="info-msg"></p>
+    </section>
+
+    <!-- ÉCRAN 5 : CONFIRMATION & SUIVI -->
+    <section id="screen-suivi" class="screen">
+      <div class="success-circle">✓</div>
+      <h2 style="text-align:center;">Candidature envoyée !</h2>
+      <p class="desc" style="text-align:center;">Votre dossier a bien été transmis à la FSTA.</p>
+
+      <div class="dossier-box">
+        <span>Numéro de dossier</span>
+        <strong id="num-dossier">LIC_IA_APP-2026-0001</strong>
+      </div>
+
+      <h3>Suivi de votre dossier</h3>
+      <ul class="timeline">
+        <li class="done"><strong>1. Soumis</strong> — Dossier reçu par le serveur</li>
+        <li><strong>2. En examen</strong> — Étude par la commission FSTA</li>
+        <li><strong>3. Entretien / Décision</strong> — À venir</li>
+      </ul>
+
+      <button class="btn-primary" onclick="allerEcran('screen-home')">Retour à l'accueil</button>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
