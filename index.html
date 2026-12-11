@@ -8,46 +8,55 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-  <div class="phone-container">
-    <!-- ÉCRAN 1 : CONNEXION OTP -->
+  <div class="phone-container" style="padding-bottom: 80px; position: relative;">
+
+    <!-- ÉCRAN 1 : CONNEXION OTP (Maquette 1) -->
     <section id="screen-login" class="screen active">
       <div class="logo-box">
         <h1>UMEF</h1>
         <p class="subtitle">SWISS UMEF DAKAR · FSTA</p>
         <div class="gold-bar"></div>
       </div>
-      <h2>Bienvenue sur UMEF-Connect</h2>
-      <p class="desc">Postulez à la FSTA, sans vous déplacer.</p>
+      <h2 style="text-align:center;">Bienvenue sur UMEF-Connect</h2>
+      <p class="desc" style="text-align:center;">Votre avenir commence ici.<br>Postulez à la FSTA, sans vous déplacer.</p>
 
-      <label>E-mail</label>
+      <label>E-mail ou téléphone</label>
       <input type="email" id="input-email" placeholder="aminata.diop@exemple.sn">
       <button class="btn-primary" onclick="envoyerOtp()">Recevoir mon code</button>
 
-      <div id="otp-box" style="display:none; margin-top: 20px;">
-        <label>Code à 6 chiffres reçu par mail</label>
-        <input type="text" id="input-otp" placeholder="123456" maxlength="6">
+      <div id="otp-box" style="display:none; margin-top: 20px; text-align:center;">
+        <span style="background:#E6F4EA; color:#0A4D2E; padding:4px 10px; border-radius:12px; font-size:11px; font-weight:bold;">VÉRIFICATION</span>
+        <p style="font-size:13px; color:#2D3748; margin:10px 0;">Un code à 6 chiffres vous a été envoyé</p>
+        <input type="text" id="input-otp" placeholder="• • • • • •" maxlength="6" style="text-align:center; font-size:20px; letter-spacing:6px; font-weight:bold;">
         <button class="btn-primary" onclick="verifierOtp()">Valider et entrer</button>
       </div>
       <p id="login-msg" class="info-msg"></p>
     </section>
 
-    <!-- ÉCRAN 2 : ACCUEIL & PROGRAMMES -->
+    <!-- ÉCRAN 2 : ACCUEIL & PROGRAMMES (Maquette 2 & 3) -->
     <section id="screen-home" class="screen">
       <div class="header-top">
         <span class="badge-umef">UMEF-CONNECT</span>
         <a href="admin.html" class="link-staff">Espace Scolarité →</a>
       </div>
-      <h2>Bonjour !</h2>
+      <h2>Bonjour Aminata</h2>
       <p class="desc">Trouvez la formation qui vous ressemble.</p>
 
+      <input type="text" id="search-prog" placeholder="🔍 Rechercher un programme..." oninput="rechercherProgramme(this.value)">
+
       <div class="card-test">
-        <span class="gold-tag">TROUVEZ VOTRE VOIE</span>
+        <span class="gold-tag">— TROUVEZ VOTRE VOIE</span>
         <h3>Test d'orientation</h3>
-        <p>5 questions rapides pour vous guider</p>
-        <button class="btn-primary" onclick="allerEcran('screen-test')">Commencer le test</button>
+        <p>5 questions pour vous guider vers la bonne filière</p>
+        <button class="btn-primary" onclick="allerEcran('screen-test')">Commencer le test →</button>
       </div>
 
-      <h3>Nos 6 programmes</h3>
+      <div id="bandeau-orientation" style="display:none; background:#E6F4EA; border-left:4px solid #D4AF37; padding:12px; border-radius:10px; margin-bottom:14px;">
+        <span style="font-size:11px; font-weight:bold; color:#0A4D2E;">RÉSULTAT DU TEST</span>
+        <div id="texte-orientation" style="font-weight:bold; color:#0A4D2E; font-size:15px;"></div>
+      </div>
+
+      <h3>Nos programmes</h3>
       <div class="filters">
         <button class="chip active" onclick="filtrerProgrammes('Tous', this)">Tous</button>
         <button class="chip" onclick="filtrerProgrammes('Licence', this)">Licence</button>
@@ -58,75 +67,166 @@
       </div>
     </section>
 
-    <!-- ÉCRAN 3 : TEST D'ORIENTATION -->
+    <!-- ÉCRAN 3 : TEST D'ORIENTATION EN 5 QUESTIONS -->
     <section id="screen-test" class="screen">
-      <button class="btn-back" onclick="allerEcran('screen-home')">← Retour</button>
-      <h2>Test d'orientation</h2>
+      <button class="btn-back" onclick="allerEcran('screen-home')">← Retour à l'accueil</button>
+      <h2>Test d'orientation (5 questions)</h2>
+      <p class="desc">Répondez pour découvrir la formation FSTA idéale.</p>
+
       <div id="quiz-container">
-        <p><strong>1. Votre diplôme actuel ?</strong></p>
+        <label>1. Votre diplôme actuel ?</label>
         <select id="q1">
-          <option value="Licence">Baccalauréat (viser une Licence)</option>
-          <option value="Master">Licence / Bac+3 (viser un Master)</option>
+          <option value="Licence">Baccalauréat (viser une Licence · 3 ans)</option>
+          <option value="Master">Licence / Bac+3 (viser un Master · 2 ans)</option>
         </select>
 
-        <p><strong>2. Ce que vous préférez ?</strong></p>
+        <label>2. Ce que vous aimez le plus ?</label>
         <select id="q2">
-          <option value="IA">Créer des applications intelligentes & données</option>
-          <option value="CYBER">Protéger les réseaux et systèmes informatiques</option>
-          <option value="BIZ">Gérer des projets technologiques et innover</option>
-          <option value="ROBOT">Construire des robots et systèmes connectés</option>
+          <option value="IA">Créer des applications intelligentes</option>
+          <option value="CYBER">Protéger les réseaux et systèmes</option>
+          <option value="BIZ">Gérer des projets et innover</option>
+          <option value="ROBOT">Construire des machines et robots</option>
         </select>
 
-        <button class="btn-primary" style="margin-top:20px;" onclick="calculerOrientation()">Voir ma filière conseillée</button>
+        <label>3. Votre outil préféré ?</label>
+        <select id="q3">
+          <option value="code">Code & développement logiciel</option>
+          <option value="reseaux">Réseaux & sécurité informatique</option>
+          <option value="stats">Statistiques & analyse de données</option>
+          <option value="strategie">Stratégie & gestion d'entreprise</option>
+        </select>
+
+        <label>4. Votre objectif métier ?</label>
+        <select id="q4">
+          <option value="dev">Ingénieur logiciel / Développeur IA</option>
+          <option value="sec">Expert en Cybersécurité & SSI</option>
+          <option value="data">Data Scientist / Analyste</option>
+          <option value="pm">Manager de projets technologiques</option>
+        </select>
+
+        <label>5. Vous préférez la théorie ou la pratique ?</label>
+        <select id="q5">
+          <option value="pratique">La pratique et les projets concrets</option>
+          <option value="theorie">La recherche et la modélisation</option>
+        </select>
+
+        <button class="btn-primary" style="margin-top:10px;" onclick="calculerOrientation()">Voir mon résultat</button>
       </div>
       <div id="quiz-result" class="card-result" style="display:none;"></div>
     </section>
 
-    <!-- ÉCRAN 4 : FICHE PROGRAMME & CANDIDATURE -->
+    <!-- ÉCRAN 4 : FICHE PROGRAMME & CANDIDATURE (Maquette 4) -->
     <section id="screen-apply" class="screen">
-      <button class="btn-back" onclick="allerEcran('screen-home')">← Programmes</button>
-      <span id="prog-level" class="tag-level">LICENCE · 3 ANS</span>
+      <button class="btn-back" onclick="allerEcran('screen-home')">← Fiche programme</button>
+      <span id="prog-level" class="tag-level" style="font-size:11px; font-weight:bold; color:#0A4D2E;">LICENCE · 3 ANS</span>
       <h2 id="prog-title">Titre du programme</h2>
-      <p id="prog-desc" class="desc">Formation d'excellence de la FSTA Swiss UMEF Dakar.</p>
 
-      <hr>
+      <h3>Objectifs</h3>
+      <p id="prog-obj" class="desc">Concevoir des solutions innovantes et maîtriser les technologies de pointe pour des usages concrets.</p>
+
+      <h3>Débouchés</h3>
+      <p id="prog-deb" class="desc">Ingénierie, conseil technologique, gestion de projets et intégration de systèmes intelligents.</p>
+
+      <hr style="border:none; border-top:1px solid #E2E8F0; margin:16px 0;">
       <h3>Votre candidature</h3>
       <label>Nom complet</label>
-      <input type="text" id="cand-nom" placeholder="Ex: Aminata Diop">
+      <input type="text" id="cand-nom" value="Aminata Diop">
 
-      <label>Pièces à joindre (PDF, JPG, PNG — Max 5 Mo)</label>
+      <label>Pièces à joindre (PDF, JPEG, PNG max 5 Mo)</label>
       <div class="upload-box">
-        <p>1. CV : <input type="file" id="file-cv" accept=".pdf,.jpg,.jpeg,.png"></p>
-        <p>2. Diplôme : <input type="file" id="file-diplome" accept=".pdf,.jpg,.jpeg,.png"></p>
-        <p>3. CNI / Passeport : <input type="file" id="file-cni" accept=".pdf,.jpg,.jpeg,.png"></p>
+        <p style="margin:6px 0;">📄 <strong>CV :</strong> <input type="file" id="file-cv" accept=".pdf,.jpg,.jpeg,.png"></p>
+        <p style="margin:6px 0;">🎓 <strong>Diplôme :</strong> <input type="file" id="file-diplome" accept=".pdf,.jpg,.jpeg,.png"></p>
+        <p style="margin:6px 0;">🪪 <strong>CNI :</strong> <input type="file" id="file-cni" accept=".pdf,.jpg,.jpeg,.png"></p>
       </div>
 
       <button class="btn-primary" onclick="soumettreDossier()">Postuler en 1 clic</button>
       <p id="apply-msg" class="info-msg"></p>
     </section>
 
-    <!-- ÉCRAN 5 : CONFIRMATION & SUIVI -->
+    <!-- ÉCRAN 5 : CONFIRMATION & SUIVI AVEC QR CODE (Maquette 5) -->
     <section id="screen-suivi" class="screen">
       <div class="success-circle">✓</div>
       <h2 style="text-align:center;">Candidature envoyée !</h2>
-      <p class="desc" style="text-align:center;">Votre dossier a bien été transmis à la FSTA.</p>
+      <p class="desc" style="text-align:center;">Votre dossier a bien été transmis.<br>Retrouvez son avancement ci-dessous.</p>
 
       <div class="dossier-box">
         <span>Numéro de dossier</span>
-        <strong id="num-dossier">LIC_IA_APP-2026-0001</strong>
+        <strong id="num-dossier">LIC_IA_APP-2026-0014</strong>
       </div>
 
       <h3>Suivi de votre dossier</h3>
       <ul class="timeline">
-        <li class="done"><strong>1. Soumis</strong> — Dossier reçu par le serveur</li>
-        <li><strong>2. En examen</strong> — Étude par la commission FSTA</li>
-        <li><strong>3. Entretien / Décision</strong> — À venir</li>
+        <li class="done"><strong>1. Soumis</strong> — Dossier reçu</li>
+        <li><strong>2. En examen</strong> — À venir</li>
+        <li><strong>3. Retenu / Entretien</strong> — Selon la décision d'admission</li>
       </ul>
 
-      <button class="btn-primary" onclick="allerEcran('screen-home')">Retour à l'accueil</button>
+      <div style="text-align:center; margin:16px 0;">
+        <img id="qr-dossier" src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&color=0A4D2E&data=LIC_IA_APP-2026-0014" alt="QR Code Dossier" style="border:4px solid #FFF; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.1);">
+        <p style="font-size:11px; color:#6B7280; margin-top:6px;">Votre identifiant de dossier à présenter</p>
+      </div>
+
+      <button class="btn-primary" onclick="allerEcran('screen-messages')">Accéder à la messagerie</button>
     </section>
+
+    <!-- ÉCRAN 6 : MESSAGERIE SCOLARITÉ -->
+    <section id="screen-messages" class="screen">
+      <button class="btn-back" onclick="allerEcran('screen-suivi')">← Retour au suivi</button>
+      <h2>Messagerie Scolarité</h2>
+      <p class="desc">Échangez directement avec le secrétariat de votre filière.</p>
+
+      <div id="chat-box" style="background:#FFF; border:1px solid #E2E8F0; border-radius:12px; padding:12px; height:240px; overflow-y:auto; margin-bottom:12px;">
+        <div style="background:#E6F4EA; color:#0A4D2E; padding:10px; border-radius:10px; font-size:13px; margin-bottom:10px;">
+          <strong>Scolarité FSTA :</strong> Bonjour Aminata, votre dossier a bien été reçu et classé dans votre programme.
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="msg-input" placeholder="Écrire un message..." style="margin-bottom:0;">
+        <button class="btn-primary" style="width:auto; padding:0 18px;" onclick="envoyerMessage()">Envoyer</button>
+      </div>
+    </section>
+
+    <!-- BARRE D'ONGLETS EN BAS (4 onglets comme sur le Sitemap) -->
+    <nav id="bottom-nav" style="display:none; position:fixed; bottom:0; width:100%; max-width:410px; margin-left:-20px; background:#FFF; border-top:1px solid #E2E8F0; justify-content:space-around; padding:10px 0;">
+      <button onclick="allerEcran('screen-home')" style="background:none; border:none; color:#0A4D2E; font-weight:bold; font-size:12px; cursor:pointer;">📚 Programmes</button>
+      <button onclick="allerEcran('screen-suivi')" style="background:none; border:none; color:#2D3748; font-size:12px; cursor:pointer;">📄 Candidature</button>
+      <button onclick="allerEcran('screen-messages')" style="background:none; border:none; color:#2D3748; font-size:12px; cursor:pointer;">💬 Messages</button>
+      <button onclick="allerEcran('screen-login')" style="background:none; border:none; color:#B71C1C; font-size:12px; cursor:pointer;">🚪 Quitter</button>
+    </nav>
+
   </div>
 
   <script src="app.js"></script>
+  <script>
+    // Petites fonctions d'affichage liées aux nouveaux éléments de index.html
+    const ancienAllerEcran = allerEcran;
+    allerEcran = function(idEcran) {
+      ancienAllerEcran(idEcran);
+      const nav = document.getElementById('bottom-nav');
+      if (nav) nav.style.display = (idEcran === 'screen-login') ? 'none' : 'flex';
+      // Mettre à jour le QR Code dynamiquement avec le numéro de dossier
+      if (idEcran === 'screen-suivi') {
+        const num = document.getElementById('num-dossier').innerText;
+        document.getElementById('qr-dossier').src = `https://api.qrserver.com/v1/create-qr-code/?size=120x120&color=0A4D2E&data=${encodeURIComponent(num)}`;
+      }
+    };
+
+    function rechercherProgramme(texte) {
+      const q = texte.toLowerCase();
+      document.querySelectorAll('.prog-card').forEach(card => {
+        card.style.display = card.innerText.toLowerCase().includes(q) ? 'block' : 'none';
+      });
+    }
+
+    function envoyerMessage() {
+      const input = document.getElementById('msg-input');
+      if (!input.value.trim()) return;
+      const box = document.getElementById('chat-box');
+      box.innerHTML += `<div style="background:#2563EB; color:#FFF; padding:10px; border-radius:10px; font-size:13px; margin-bottom:10px; text-align:right;"><strong>Vous :</strong> ${input.value}</div>`;
+      input.value = '';
+      box.scrollTop = box.scrollHeight;
+    }
+  </script>
 </body>
 </html>
